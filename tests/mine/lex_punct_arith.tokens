@@ -1,0 +1,20 @@
+1 ID f
+1 LPAREN (
+1 ID a
+1 COMMA ,
+1 ID b
+1 RPAREN )
+1 LBRACE {
+1 RETURN return
+1 ID a
+1 PERCENT %
+1 ID b
+1 STAR *
+1 ID c
+1 SLASH /
+1 ID d
+1 PLUS +
+1 ID e
+1 SEMI ;
+1 RBRACE }
+2 EOF

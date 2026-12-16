@@ -1,0 +1,9 @@
+1 ID iffy
+1 GE >=
+1 NUM 10
+2 ID if2
+2 ASSIGN =
+2 NOT !
+2 ID x
+2 SEMI ;
+3 EOF

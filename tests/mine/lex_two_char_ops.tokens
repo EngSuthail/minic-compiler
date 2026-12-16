@@ -1,0 +1,19 @@
+1 ID a
+1 LT <
+1 ID b
+1 LE <=
+1 ID c
+1 GT >
+1 ID d
+1 GE >=
+1 ID e
+2 ID x
+2 ASSIGN =
+2 ID y
+2 EQ ==
+2 ID z
+3 NOT !
+3 ID p
+3 NE !=
+3 ID q
+4 EOF
