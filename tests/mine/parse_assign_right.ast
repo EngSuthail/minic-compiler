@@ -1,0 +1,4 @@
+(program
+  (func void f (params)
+    (block
+      (expr (= a (= b c))))))

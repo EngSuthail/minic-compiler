@@ -1,0 +1,4 @@
+(program
+    (func bool f (params)
+        (block
+           (return (== (== a b) c)))))

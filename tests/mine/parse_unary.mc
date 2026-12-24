@@ -1,0 +1,1 @@
+void f() { print(- -x); print(!!b); }
