@@ -1,0 +1,7 @@
+(program
+  (func void f (params)
+    (block
+      (expr (call g))
+      (expr (call h 1))
+      (expr (call k a (+ b 1) c))
+      (print (call m (call n 2))))))

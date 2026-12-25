@@ -1,0 +1,8 @@
+(program
+  (func void f (params)
+    (block
+      (if a (expr (= x 1)))
+      (while (< x 10)
+        (block
+          (expr (= x (+ x 1)))))
+      (if b (block) (print 0)))))

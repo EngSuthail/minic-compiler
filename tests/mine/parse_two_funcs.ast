@@ -1,0 +1,9 @@
+(program
+  (func int f (params (param int a) (param bool b))
+    (block
+      (var int x)
+      (var int y a)
+      (return y)))
+  (func void g (params)
+    (block
+      (return))))
