@@ -30,8 +30,100 @@ class Parser:
 
     def program(self):
         """program = { function } EOF ;"""
-        # TODO: your parser here, one method per rule
         raise MiniCError(self.peek().line, "parser not written yet")
+
+    def match(self, *kinds):
+        """If the current token is one of `kinds`, consume it and return True."""
+        if self.peek().kind in kinds:          
+            self.pos += 1                       
+            return True
+        return False
+
+    def previous(self):
+        """The token just consumed."""
+        return self.tokens[self.pos - 1]
+
+    def primary(self):
+        """primary = NUM | "true" | "false" | ID | "(" expr ")" ;   (calls come later)"""
+        if self.match("NUM", "TRUE", "FALSE", "ID"):
+            return self.previous().text         
+        if self.match("LPAREN"):
+            inner = self.expr()                
+            self.expect("RPAREN")                   
+            return inner                      
+        tok = self.peek()
+        raise MiniCError(tok.line, f"expected an expression, found {tok.text!r}")
+
+    def unary(self):
+        """unary = ( "-" | "!" ) unary | primary ;"""
+        if self.match("MINUS"):
+            return ("neg", self.unary())         
+        if self.match("NOT"):
+            return ("!", self.unary())        
+        return self.primary()                   
+
+    def term(self):
+        """term = unary { ( "*" | "/" | "%" ) unary } ;"""
+        left = self.unary()                     
+        while self.match("STAR", "SLASH", "PERCENT"):       
+            op = self.previous().text
+            right = self.unary()                 
+            left = (op, left, right)             
+        return left
+
+    def additive(self):
+        """additive = term { ( "+" | "-" ) term } ;"""
+        left = self.term()                      
+        while self.match("PLUS", "MINUS"):      
+            op = self.previous().text
+            right = self.term()                 
+            left = (op, left, right)             
+        return left
+
+    def relational(self):
+        """relational = additive { ( "<" | "<=" | ">" | ">=" ) additive } ;"""
+        left = self.additive()                      
+        while self.match("LT", "LE", "GT", "GE"):       
+            op = self.previous().text
+            right = self.additive()                 
+            left = (op, left, right)              
+        return left
+
+    def equality(self):
+        """equality = relational { ( "==" | "!=" ) relational } ;"""
+        left = self.relational()                      
+        while self.match("EQ", "NE"):       
+            op = self.previous().text
+            right = self.relational()                 
+            left = (op, left, right)              
+        return left
+
+    def and_expr(self):
+        """and_expr = equality { ( "&&" ) equality } ;"""
+        left = self.equality()                      
+        while self.match("AND"):       
+            op = self.previous().text
+            right = self.equality()                 
+            left = (op, left, right)              
+        return left
+
+    def expr(self):
+        """expr = ID "=" expr | or ;"""
+        if self.peek().kind == "ID" and self.peek(1).kind == "ASSIGN":   # an ID, then "="?
+            name = self.expect("ID").text          # eat the name
+            self.expect("ASSIGN")                       # eat the "="
+            value = self.expr()                        # the value: which method? (hint: right-associative)
+            return ("=", name, value)              # the tree label for assignment
+        return self.or_expr()                          # not an assignment → the next level down
+
+    def or_expr(self):
+        """or_expr = and_expr { ( "||" ) and_expr } ;"""
+        left = self.and_expr()                      
+        while self.match("OR"):       
+            op = self.previous().text
+            right = self.and_expr()                 
+            left = (op, left, right)              
+        return left
 
 
 def parse(tokens: list[Token]):
