@@ -30,7 +30,38 @@ class Parser:
 
     def program(self):
         """program = { function } EOF ;"""
-        raise MiniCError(self.peek().line, "parser not written yet")
+        funcs = []
+        while self.peek().kind != "EOF":              
+            funcs.append(self.function())
+        self.expect("EOF")
+        return ("program", *funcs)
+
+    def function(self):
+        """function = type ID "(" [ params ] ")" block ;"""
+        ftype = self.type_()
+        name = self.expect("ID").text
+        self.expect("LPAREN")
+        params = []
+        if self.peek().kind != "RPAREN":                 # at least one parameter?
+            params.append(self.param())
+            while self.match("COMMA"):                  # comma → another parameter
+                params.append(self.param())
+        self.expect("RPAREN")
+        body = self.block()                           # the function's { ... }
+        return ("func", ftype, name, ("params", *params), body)
+
+    def param(self):
+        """param = type ID ;"""
+        ptype = self.type_()
+        name = self.expect("ID").text
+        return ("param", ptype, name)
+
+    def type_(self):
+        """type = "int" | "bool" | "void" ;"""
+        if self.match("INT", "BOOL", "VOID"):
+            return self.previous().text
+        tok = self.peek()
+        raise MiniCError(tok.line, f"expected a type, found {tok.text!r}")
 
     def match(self, *kinds):
         """If the current token is one of `kinds`, consume it and return True."""
