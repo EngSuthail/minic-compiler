@@ -136,6 +136,62 @@ class Parser:
             left = (op, left, right)              
         return left
 
+    def block(self):
+        """block = "{" { statement } "}" ;"""
+        self.expect("LBRACE")
+        stmts = []
+        while self.peek().kind != "RBRACE" and self.peek().kind != "EOF":   # until the closing brace
+            stmts.append(self.statement())
+        self.expect("RBRACE")
+        return ("block", *stmts)
+
+    def vardecl(self):
+        """vardecl = type ID [ "=" expr ] ";" ;"""
+        vtype = self.previous().text                 # the type word was just matched by statement()
+        name = self.expect("ID").text
+        if self.match("ASSIGN"):                          
+            value = self.expr()
+            self.expect("SEMI")
+            return ("var", vtype, name, value)
+        self.expect("SEMI")
+        return ("var", vtype, name)
+
+    def statement(self):
+        """statement = vardecl | if | while | return | print | block | expr ";" ;"""
+        if self.match("INT", "BOOL", "VOID"):
+            return self.vardecl()
+        if self.match("IF"):
+            self.expect("LPAREN")
+            cond = self.expr()
+            self.expect("RPAREN")
+            then = self.statement()
+            if self.match("ELSE"):                      
+                return ("if", cond, then, self.statement())
+            return ("if", cond, then)
+        if self.match("WHILE"):
+            self.expect("LPAREN")                                     
+            cond = self.expr()
+            self.expect("RPAREN")
+            body = self.statement()
+            return ("while", cond, body)
+        if self.match("RETURN"):
+            if self.match("SEMI"):                   
+                return ("return",)                            
+            value = self.expr()
+            self.expect("SEMI")
+            return ("return", value)
+        if self.match("PRINT"):
+            self.expect("LPAREN")                                      
+            value = self.expr()
+            self.expect("RPAREN")
+            self.expect("SEMI")
+            return ("print", value)
+        if self.peek().kind == "LBRACE":             # peek, don't match: block() expects the "{" itself
+            return self.block()
+        value = self.expr()                          
+        self.expect("SEMI")
+        return ("expr", value)
+
 
 def parse(tokens: list[Token]):
     return Parser(tokens).program()
