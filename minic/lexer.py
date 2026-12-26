@@ -40,14 +40,14 @@ def tokenize(src: str) -> list[Token]:
     i, line = 0, 1
     while i < len(src):
         c = src[i]
-        if c.isspace():
+        if c in " \t\r\n":
             if c == "\n":
                 line += 1
             i += 1
 
-        elif c.isalpha() or c == "_":                          
+        elif c.isascii() and c.isalpha() or c == "_":                          
             start = i
-            while i < len(src) and (src[i].isalnum() or src[i] == "_"):  
+            while i < len(src) and (src[i].isascii() and src[i].isalnum() or src[i] == "_"):  
                 i += 1
             text = src[start:i]                            
             if text in KEYWORDS:
@@ -56,9 +56,9 @@ def tokenize(src: str) -> list[Token]:
                 kind = "ID"                             
             tokens.append(Token(kind, text, line))
 
-        elif c.isdigit():                                
+        elif c.isascii() and c.isdigit():                                
             start = i
-            while i < len(src) and src[i].isdigit():
+            while i < len(src) and src[i].isascii() and src[i].isdigit():
                 i += 1
             num = src[start:i]
             kind = "NUM"
