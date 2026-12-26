@@ -28,6 +28,17 @@ class Parser:
         self.pos += 1
         return tok
 
+    def match(self, *kinds):
+        """If the current token is one of `kinds`, consume it and return True."""
+        if self.peek().kind in kinds:          
+            self.pos += 1                       
+            return True
+        return False
+    
+    def previous(self):
+        """The token just consumed."""
+        return self.tokens[self.pos - 1]
+
     def program(self):
         """program = { function } EOF ;"""
         funcs = []
@@ -63,19 +74,8 @@ class Parser:
         tok = self.peek()
         raise MiniCError(tok.line, f"expected a type, found {tok.text!r}")
 
-    def match(self, *kinds):
-        """If the current token is one of `kinds`, consume it and return True."""
-        if self.peek().kind in kinds:          
-            self.pos += 1                       
-            return True
-        return False
-
-    def previous(self):
-        """The token just consumed."""
-        return self.tokens[self.pos - 1]
-
     def primary(self):
-        """primary = NUM | "true" | "false" | ID | "(" expr ")" ;   (calls come later)"""
+        """primary = NUM | "true" | "false" | ID | ID "(" [ expr { "," expr } ] ")" | "(" expr ")" ;"""
         if self.match("ID"):
             name = self.previous().text              
             if self.match("LPAREN"):                 
@@ -171,7 +171,7 @@ class Parser:
         """block = "{" { statement } "}" ;"""
         self.expect("LBRACE")
         stmts = []
-        while self.peek().kind != "RBRACE" and self.peek().kind != "EOF":   # until the closing brace
+        while self.peek().kind != "RBRACE" and self.peek().kind != "EOF":   
             stmts.append(self.statement())
         self.expect("RBRACE")
         return ("block", *stmts)

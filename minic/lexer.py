@@ -15,11 +15,11 @@ KEYWORDS = {
 }
 
 OPERATORS = {
-    "+": "PLUS", "-":"MINUS", "*": "STAR", "/": "SLASH",
-    "%": "PERCENT", "<": "LT", "<=": "LE", ">":"GT", ">=":"GE",
-    "==": "EQ", "!=":"NE", "&&": "AND", "||": "OR", "!":"NOT",
-    "=":"ASSIGN", "(":"LPAREN", ")":"RPAREN", "{":"LBRACE", "}":"RBRACE",
-    ";":"SEMI", "," :"COMMA"
+    "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH",
+    "%": "PERCENT", "<": "LT", "<=": "LE", ">": "GT", ">=": "GE",
+    "==": "EQ", "!=": "NE", "&&": "AND", "||": "OR", "!": "NOT",
+    "=": "ASSIGN", "(": "LPAREN", ")": "RPAREN", "{": "LBRACE", "}": "RBRACE",
+    ";": "SEMI", ",": "COMMA"
 }
 
 
@@ -45,50 +45,50 @@ def tokenize(src: str) -> list[Token]:
                 line += 1
             i += 1
 
-        elif c.isalpha() or c == "_":                          # start of a word: letter OR underscore
+        elif c.isalpha() or c == "_":                          
             start = i
-            while i < len(src) and (src[i].isalnum() or src[i] == "_"):  # continue until letter/digit OR underscore
+            while i < len(src) and (src[i].isalnum() or src[i] == "_"):  
                 i += 1
-            text = src[start:i]                            # slice the word
+            text = src[start:i]                            
             if text in KEYWORDS:
-                kind = KEYWORDS[text]                      # look up the keyword's kind in the dictionary
+                kind = KEYWORDS[text]                      
             else:
                 kind = "ID"                             
             tokens.append(Token(kind, text, line))
 
-        elif c.isdigit():                                # start of a number
+        elif c.isdigit():                                
             start = i
-            while i < len(src) and (src[i].isdigit()):
+            while i < len(src) and src[i].isdigit():
                 i += 1
             num = src[start:i]
             kind = "NUM"
             tokens.append(Token(kind, num, line))
 
-        elif src[i:i+2] == "//":                         # Handling the comment
-            result = src.find("\n", i)
-            if(result == -1):
+        elif src[i:i+2] == "//":                         
+            newline_pos = src.find("\n", i)
+            if newline_pos == -1:
                 i = len(src)
             else:
-                i = result
+                i = newline_pos
 
         elif src[i:i+2] == "/*":
-            result = src.find("*/", i + 2)
-            if(result == -1):
-                raise MiniCError(line, f"unterminated comment")
+            end_pos = src.find("*/", i + 2)
+            if end_pos == -1:
+                raise MiniCError(line, "unterminated comment")
             else:
-                newline_count = src[i:result].count("\n")  # slice the comment text, count its newlines
+                newline_count = src[i:end_pos].count("\n")  
                 line += newline_count                      
-                i = result + 2 
+                i = end_pos + 2 
         
-        elif src[i:i+2] in OPERATORS:                   # start of an Operator with the length 2
+        elif src[i:i+2] in OPERATORS:                   # two-character operator
             kind = OPERATORS[src[i:i+2]]
             tokens.append(Token(kind, src[i:i+2], line ))
-            i+=2
+            i += 2
 
-        elif c in OPERATORS:                            # start of an Operator with the length 1
+        elif c in OPERATORS:                            # one-character operator
             kind = OPERATORS[c]
             tokens.append(Token(kind, c, line))
-            i+=1
+            i += 1
 
         else:
             raise MiniCError(line, f"unexpected character {c!r}")
