@@ -45,7 +45,18 @@ class Parser:
 
     def primary(self):
         """primary = NUM | "true" | "false" | ID | "(" expr ")" ;   (calls come later)"""
-        if self.match("NUM", "TRUE", "FALSE", "ID"):
+        if self.match("ID"):
+            name = self.previous().text              
+            if self.match("LPAREN"):                 
+                args = []
+                if self.peek().kind != "RPAREN":     
+                    args.append(self.expr())         
+                    while self.match("COMMA"):           
+                        args.append(self.expr())
+                self.expect("RPAREN")                     
+                return ("call", name, *args)         
+            return name                              
+        if self.match("NUM", "TRUE", "FALSE"):
             return self.previous().text         
         if self.match("LPAREN"):
             inner = self.expr()                
@@ -109,12 +120,12 @@ class Parser:
 
     def expr(self):
         """expr = ID "=" expr | or ;"""
-        if self.peek().kind == "ID" and self.peek(1).kind == "ASSIGN":   # an ID, then "="?
-            name = self.expect("ID").text          # eat the name
-            self.expect("ASSIGN")                       # eat the "="
-            value = self.expr()                        # the value: which method? (hint: right-associative)
-            return ("=", name, value)              # the tree label for assignment
-        return self.or_expr()                          # not an assignment → the next level down
+        if self.peek().kind == "ID" and self.peek(1).kind == "ASSIGN":   
+            name = self.expect("ID").text          
+            self.expect("ASSIGN")                       
+            value = self.expr()                        
+            return ("=", name, value)             
+        return self.or_expr()                          
 
     def or_expr(self):
         """or_expr = and_expr { ( "||" ) and_expr } ;"""
