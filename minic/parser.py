@@ -42,12 +42,12 @@ class Parser:
         name = self.expect("ID").text
         self.expect("LPAREN")
         params = []
-        if self.peek().kind != "RPAREN":                 # at least one parameter?
+        if self.peek().kind != "RPAREN":                 
             params.append(self.param())
-            while self.match("COMMA"):                  # comma → another parameter
+            while self.match("COMMA"):                  
                 params.append(self.param())
         self.expect("RPAREN")
-        body = self.block()                           # the function's { ... }
+        body = self.block()                           
         return ("func", ftype, name, ("params", *params), body)
 
     def param(self):
